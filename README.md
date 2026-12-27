@@ -1,36 +1,40 @@
 # Xiaosheng Han · speakershaha
 
-Electronic Information Engineering undergraduate at Southwest University  
-西南大学电子信息工程本科生 · 低资源信号处理与工程验证
+Electronic Information Engineering undergraduate at Southwest University. I study how a measurement can look right even when the input is incomplete.
 
-**Can a streaming C99 estimator match Python and still miss the underlying spectrum?**  
-C99 和 Python 算得一样，为什么仍可能偏离真实频谱？
+西南大学电子信息工程本科生。关注信号处理、嵌入式测量和验证，尤其是数据不完整时，哪些读数依然可信。
 
-[Portfolio · 作品集](https://speakershaha.github.io/) · [PSD study](https://speakershaha.github.io/case-study/) · [中文技术报告](https://speakershaha.github.io/case-study/zh/) · [CV](https://speakershaha.github.io/assets/cv/CV.pdf) · [Email · 邮件](mailto:hanxiaosheng536@gmail.com)
+[Portfolio · 作品集](https://speakershaha.github.io/) · [CV](https://speakershaha.github.io/assets/cv/CV.pdf) · [中文简历](https://speakershaha.github.io/assets/cv/CV-zh.pdf) · [Email · 邮件](mailto:hanxiaosheng536@gmail.com)
 
-**[xarray #12055](https://github.com/pydata/xarray/pull/12055) · Merged 2026-12-15**  
-Fixed positional deletion in `Dataset.drop_isel` with duplicate coordinate labels and added a [regression test](https://github.com/pydata/xarray/pull/12055/files). The PR records AI assistance and local review.  
-修复坐标标签重复时按位置删除报错的问题。改动限于 `drop_isel`，附回归测试及 AI 协助说明。
+## When should a display stay blank? · 什么时候应该留空？
 
-## Two ways to check a spectrum · 频谱的两种核验
+**[Lock-in measurement lab](https://github.com/speakershaha/lockin-measurement-lab)** · [Case study](https://speakershaha.github.io/lockin/) · [中文案例](https://speakershaha.github.io/lockin/zh/) · [Video](https://speakershaha.github.io/assets/lockin/demo.mp4)
 
-**[robust-psd-bench](https://github.com/speakershaha/robust-psd-bench) → [robust-psd-c](https://github.com/speakershaha/robust-psd-c)**
+Two simulated windows produce the same I and Q, but one is missing a sample. C receives and dequeues the frames. Before display, Python compares the batch digest with a trusted digest from the source handshakes. Erasing a gap flag in transit hides all 16 frames from the display. A zero silently inserted before capture escapes detection.
 
-- **Estimator error.** With injected energy and duty cycle fixed, splitting a 256-sample burst into single samples raised median Welch band MAE by [3.8823 dB](https://github.com/speakershaha/robust-psd-bench/blob/ede064e1b0d7b786e59d4ebb11cd974acf31ab4f/results/pilot-01/summary.json#L5-L77).  
-  **估计误差**取决于干扰的分布。这里比较的是合成白噪声上的配对结果。
-- **Implementation error.** The largest Python–C99 bin difference was [3.42 × 10⁻¹⁴ dB across 14,124 PSD comparisons](https://github.com/speakershaha/robust-psd-c/blob/48db378805e934d69268af0df81d2465a8f9785a/README.md#L70-L86).  
-  **实现误差**很小，不能证明估计器在所有场景都准确。Cortex-M4F 检查使用 QEMU，未做实板计时。
+两个窗口的投影相同，旧接收端都可能显示 **0°**。C 负责接收和出队。显示前，Python 将整批摘要与源端握手记录生成的可信摘要比对。传输中擦除缺样标志，整批 16 帧都不显示。采集前静默补零则无法检出。[复跑与反例](https://github.com/speakershaha/lockin-measurement-lab/blob/6478e35a4c921aa62bab28dcd80d7f49428b82df/VALIDATION.md)
 
-## Four counterexamples · 四个反例
+## Two errors in a spectrum · 频谱里的两种误差
 
-- [Streaming DSP RTL](https://github.com/speakershaha/streaming-dsp-rtl) — Move a stall by one clock and the loss ranking reverses.  
-  第二次停顿后移一拍，两种抽取策略的丢样排序反转。
-- [OFDM receiver](https://github.com/speakershaha/ofdm-receiver-lab) — Zero wrong locks, yet all 384 synthetic frames had bit errors.  
-  配对主测试中，分支搜索零错锁，384 帧却全部有误码。
-- [Silverbox identification](https://github.com/speakershaha/silverbox-system-identification) — A refined model beats its own one-step prediction in a synthetic free run.  
-  在 950 个合成评分点上，递推优化后，自由运行误差反而小于单步误差。
-- [Digital trace analysis](https://github.com/speakershaha/digital-trace-analysis) — At 50 MHz and phase 7/8, 49 ns and 51 ns pulses look identical.  
-  两种脉宽跨过 50 ns 门限，采样结果却相同，只能保留待复核结论。
+**[robust-psd-bench](https://github.com/speakershaha/robust-psd-bench) + [robust-psd-c](https://github.com/speakershaha/robust-psd-c)** · [Study](https://speakershaha.github.io/case-study/) · [中文报告](https://speakershaha.github.io/case-study/zh/)
 
-AI assisted the engineering work and local tests. My independent reproduction is pending.  
-AI 参与工程实现与本地测试，本人待独立复验。四个反例均用合成输入，频谱研究另有第三方录音叠加合成干扰的测试。
+- **Estimator error.** At fixed duty and energy, splitting a 256-sample burst into isolated samples raised median Welch band MAE by [3.8823 dB](https://github.com/speakershaha/robust-psd-bench/blob/ede064e1b0d7b786e59d4ebb11cd974acf31ab4f/results/pilot-01/summary.json). 合成实验中，干扰总能量相同，分布改变仍会影响估计误差。
+- **Implementation error.** Across [14,124 PSD comparisons](https://github.com/speakershaha/robust-psd-c/blob/48db378805e934d69268af0df81d2465a8f9785a/README.md#L70-L86), the largest Python–C99 bin difference was about 3.42e-14 dB. 两种实现高度一致，仍可能同时偏离参考谱。
+
+## Four experiments to rerun · 四个可复跑的实验
+
+| Project | What changes the answer? |
+| --- | --- |
+| [OFDM receiver](https://github.com/speakershaha/ofdm-receiver-lab) | Branch search matched dense decisions on 384 synthetic bursts. 频偏 +8,499 Hz 时，两者分别接受 6/16 和 10/16 个突发。 |
+| [Streaming DSP RTL](https://github.com/speakershaha/streaming-dsp-rtl) | Move a stall by one sample and the loss ranking reverses. 第二次停顿从样点 12 移至 13，两策略丢样数从 1 比 2 变为 2 比 1。 |
+| [Silverbox identification](https://github.com/speakershaha/silverbox-system-identification) | A free run beat one-step prediction after simulation fitting. 在 950 个合成留出点上，自由运行误差反而更小。 |
+| [Digital trace analysis](https://github.com/speakershaha/digital-trace-analysis#compare-two-time-axes) | A 0.3 ps row difference hides a 0.6 ps grid error. 以 0.4 ps 为容差，只对比同一行会漏报。 |
+
+## Upstream work · 上游协作
+
+- **Merged · 已合并** — [xarray #12055](https://github.com/pydata/xarray/pull/12055). Fixed positional deletion in `Dataset.drop_isel` with duplicate coordinate labels. 修复重复坐标下的按位置删除，附回归测试。
+- **Open · 未合并** — [python-quantities #312](https://github.com/python-quantities/python-quantities/pull/312). Documented angular velocity and frequency for one cycle per turn. 补充每转一个周期时的单位换算说明。
+
+The examples above use synthetic inputs, software comparisons and simulation. AI assisted implementation, testing and writing. Independent reproduction by the author is pending.
+
+以上案例未做实板测量。AI 协助实现、测试与撰写，作者本人尚未完成独立复验。
