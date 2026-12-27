@@ -35,6 +35,6 @@ Two simulated windows produce the same I and Q, but one is missing a sample. C r
 - **Merged · 已合并** — [xarray #12055](https://github.com/pydata/xarray/pull/12055). Fixed positional deletion in `Dataset.drop_isel` with duplicate coordinate labels. 修复重复坐标下的按位置删除，附回归测试。
 - **Open · 未合并** — [python-quantities #312](https://github.com/python-quantities/python-quantities/pull/312). Documented angular velocity and frequency for one cycle per turn. 补充每转一个周期时的单位换算说明。
 
-The examples above use synthetic inputs, software comparisons and simulation. AI assisted implementation, testing and writing. Independent reproduction by the author is pending.
+The examples above use synthetic inputs, software comparisons and simulation. AI-assisted development and testing. Independently reviewed and verified by the project author. AI also assisted with writing.
 
-以上案例未做实板测量。AI 协助实现、测试与撰写，作者本人尚未完成独立复验。
+以上案例未做实板测量。AI 辅助开发与测试。项目作者已独立复检。AI 亦协助撰写。
